@@ -11,6 +11,10 @@ class ProfilesController < ApplicationController
 
     profiles = Profile.where(id: ids)
 
+    if profiles.empty?
+      return render json: { error: 'No matching profiles found' }, status: :not_found
+    end
+
     profiles.each do |profile|
       profile.update(engagement: engagement)
 
