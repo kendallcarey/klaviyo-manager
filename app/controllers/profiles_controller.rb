@@ -9,8 +9,13 @@ class ProfilesController < ApplicationController
     engagement = params[:engagement]
     return render json: { error: 'Missing engagement' }, status: :unprocessable_entity if engagement.blank?
 
-    Profile.where(id: ids).update_all(engagement: engagement)
-    # TODO: Update Klaviyo once the API key is fixed
+    profiles = Profile.where(id: ids)
+
+    profiles.each do |profile|
+      profile.update(engagement: engagement)
+
+      KlaviyoUpdateService.new(profile).call
+    end
 
     head :ok
   end

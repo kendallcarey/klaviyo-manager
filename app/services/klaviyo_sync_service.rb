@@ -8,22 +8,28 @@ class KlaviyoSyncService
     @api_key = ENV['KLAVIYO_API_KEY']
     puts "Klaviyo API Key: #{@api_key.inspect}"
     @headers = {
-      'Authorization' => "Bearer #{@api_key}",
+      'Authorization' => "Klaviyo-API-Key #{@api_key}",
       'Accept' => 'application/json',
-      'revision' => '2023-07-15'
+      'revision' => '2024-10-15'
     }
   end
 
   def call
     fetch_profiles.each do |profile_data|
-      next unless profile_data['email'] # skip anonymous profiles
+      attributes = profile_data['attributes']
+      next unless attributes['email']
 
       Profile.find_or_initialize_by(klaviyo_id: profile_data['id']).tap do |profile|
-        profile.email       = profile_data['email']
-        profile.first_name  = profile_data.dig('attributes', 'first_name')
-        profile.last_name   = profile_data.dig('attributes', 'last_name')
-        profile.engagement  ||= nil
-        profile.save!
+        profile.email       = attributes['email']
+        profile.first_name  = attributes['first_name']
+        profile.last_name   = attributes['last_name']
+        profile.engagement ||= nil
+
+        if profile.save
+          puts "Saved #{profile.email}"
+        else
+          puts "Failed to save: #{profile.errors.full_messages.join(', ')}"
+        end
       end
     end
   end

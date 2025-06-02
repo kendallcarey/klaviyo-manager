@@ -7,8 +7,9 @@
     [profiles]="profiles"
     (selected)="onSelectedChange($event)">
   </app-profile-table>
-
-  <button mat-raised-button color="accent" (click)="openModal()" [disabled]="selectedProfileIds.length === 0">
-    Tag Selected
-  </button>
+  <div class="tag-button-div">
+    <button mat-raised-button class="tag-button" (click)="openModal()" [disabled]="selectedProfileIds.length === 0">
+      Tag Selected
+    </button>
+  </div>
 </div>
