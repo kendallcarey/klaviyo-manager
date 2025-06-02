@@ -1,0 +1,18 @@
+<h2 mat-dialog-title>Tag Engagement</h2>
+<mat-dialog-content>
+  <mat-form-field appearance="fill" style="width: 100%;">
+    <mat-label>Engagement Level</mat-label>
+    <mat-select [(value)]="selectedTag">
+      <mat-option *ngFor="let tag of tags" [value]="tag">
+        {{ tag }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="submit()" [disabled]="!selectedTag">
+    Submit
+  </button>
+</mat-dialog-actions>
