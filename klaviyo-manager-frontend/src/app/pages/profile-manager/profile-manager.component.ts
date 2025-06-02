@@ -47,6 +47,7 @@ export class ProfileManagerComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe((result: boolean) => {
       if (result) {
+        this.selectedProfileIds = []; // Reset selected IDs
         this.fetchProfiles(); // refresh tags
       }
     });
@@ -55,7 +56,7 @@ export class ProfileManagerComponent implements OnInit {
   onModalClose(submitted: boolean): void {
     this.showModal = false;
     if (submitted) {
-      this.fetchProfiles(); // Refresh engagement tags
+      this.fetchProfiles();
     }
   }
 }

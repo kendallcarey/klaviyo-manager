@@ -1,9 +1,10 @@
-import { Component, Input, Output, EventEmitter, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, AfterViewInit, OnChanges, SimpleChanges } from '@angular/core';
 import {MatTableDataSource, MatTable, MatTableModule} from '@angular/material/table';
 import { CommonModule } from '@angular/common';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
 import { Profile } from '../../services/profile.service';
+import {MatSort, MatSortModule} from '@angular/material/sort';
 
 @Component({
   standalone: true,
@@ -14,35 +15,52 @@ import { Profile } from '../../services/profile.service';
     CommonModule,
     MatTableModule,
     MatCheckboxModule,
-    MatChipsModule
+    MatChipsModule,
+    MatSortModule
   ]
 })
-export class ProfileTableComponent implements AfterViewInit {
+export class ProfileTableComponent implements AfterViewInit, OnChanges {
+  @Input() selectedIds: number[] = [];
   @Output() selected = new EventEmitter<number[]>();
-  @ViewChild(MatTable) table!: MatTable<Profile>;
 
-  displayedColumns: string[] = ['select', 'email', 'firstName', 'lastName', 'engagement'];
+  private _selectedIds = new Set<number>();
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['selectedIds']) {
+      this._selectedIds = new Set(this.selectedIds);
+    }
+  }
+
+  @ViewChild(MatTable) table!: MatTable<Profile>;
+  @ViewChild(MatSort) sort!: MatSort;
+
+  displayedColumns: string[] = ['select', 'email', 'first_name', 'last_name', 'engagement'];
   dataSource = new MatTableDataSource<Profile>([]);
-  selectedIds = new Set<number>();
+
 
   @Input() set profiles(value: Profile[]) {
-    this.dataSource.data = value || [];
-    if (this.table) {
-      this.table.renderRows(); // ✅ force render in tests
+    this.dataSource = new MatTableDataSource(value);
+    if (this.sort) {
+      this.dataSource.sort = this.sort;
     }
   }
 
   ngAfterViewInit(): void {
-    this.table.renderRows(); // for initial empty render
+    this.dataSource.sort = this.sort;
   }
 
   toggleSelection(id: number): void {
-    this.selectedIds.has(id) ? this.selectedIds.delete(id) : this.selectedIds.add(id);
-    this.selected.emit(Array.from(this.selectedIds));
+    if (this._selectedIds.has(id)) {
+      this._selectedIds.delete(id);
+    } else {
+      this._selectedIds.add(id);
+    }
+
+    this.selected.emit(Array.from(this._selectedIds));
   }
 
   isSelected(id: number): boolean {
-    return this.selectedIds.has(id);
+    return this._selectedIds.has(id);
   }
 
   getColor(level: string | null): 'primary' | 'accent' | 'warn' | undefined {

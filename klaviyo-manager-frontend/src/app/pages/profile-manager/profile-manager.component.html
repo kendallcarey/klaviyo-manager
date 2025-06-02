@@ -5,6 +5,7 @@
 <div class="container">
   <app-profile-table
     [profiles]="profiles"
+    [selectedIds]="selectedProfileIds"
     (selected)="onSelectedChange($event)">
   </app-profile-table>
   <div class="tag-button-div">

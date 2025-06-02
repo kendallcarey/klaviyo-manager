@@ -22,11 +22,15 @@ Klaviyo Manager is a full-stack application for managing Klaviyo profiles. It co
    ```bash
    bundle install
    ```
-3. Set up the database:
+3. Set up your environment variables:
+   ```bash
+   echo 'export KLAVIYO_API_KEY=your_private_key_here' >> .env
+   ```
+4. Set up the database:
    ```bash
    bin/rails db:create db:migrate db:seed
    ```
-4. Start the Rails server:
+5. Start the Rails server:
    ```bash
    bin/rails server
    ```
@@ -61,6 +65,26 @@ The Angular application will be available at http://localhost:4200
 - `GET /profiles` - List all profiles
 - `POST /profiles/tag` - Tag selected profiles
 
+## Rake Tasks
+
+The application includes several rake tasks for managing Klaviyo data:
+
+### Sync Profiles from Klaviyo
+
+Fetch and synchronize profiles from Klaviyo:
+
+```bash
+bin/rails klaviyo:sync
+```
+
+### Verify Profile Engagement
+
+Verify engagement tag for a specific profile by email (add command in string for zsh):
+
+```bash
+bin/rails 'klaviyo:verify[someone@example.com]'
+```
+
 ## Development
 
 ### Running Tests
@@ -84,3 +108,7 @@ ng test
 ## Notes
 
 This is a development-only application and is not intended for production deployment.
+
+## Credits
+
+Developed by Kendall Carey with an assist from Augment on my Jetbrains IDE as part of a technical challenge.  
