@@ -2,8 +2,9 @@ require 'rails_helper'
 
 RSpec.describe 'Profiles API', type: :request do
   before do
-    Profile.update_all(engagement: nil)
+    Profile.delete_all
   end
+  
   let!(:profiles) { create_list(:profile, 3) }
 
   describe 'GET /profiles' do
@@ -26,10 +27,12 @@ RSpec.describe 'Profiles API', type: :request do
 
   it 'gracefully handles non-existent profile IDs' do
     nonexistent_id = Profile.maximum(:id).to_i + 1000
-    post '/profiles/tag', params: { profile_ids: [nonexistent_id], engagement: 'medium' }
+    
+    expect {
+      post '/profiles/tag', params: { profile_ids: [nonexistent_id], engagement: 'medium' }
+    }.not_to change { Profile.where(engagement: 'medium').count }
 
     expect(response).to have_http_status(:not_found)
-    expect(Profile.where(engagement: 'medium')).to be_empty
   end
 
   it 'does not update if engagement is missing' do
@@ -37,5 +40,4 @@ RSpec.describe 'Profiles API', type: :request do
 
     expect(response).to have_http_status(:unprocessable_entity)
   end
-
 end
